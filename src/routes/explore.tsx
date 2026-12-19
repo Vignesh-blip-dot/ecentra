@@ -62,8 +62,14 @@ const INDEX = [
   {
     to: "/about",
     label: "About",
-    note: "Who, why and how to reach us",
+    note: "The fest and its organizing team",
     hover: "hover:bg-lime hover:text-obsidian",
+  },
+  {
+    to: "/helpdesk",
+    label: "Helpdesk",
+    note: "Contact, registration and frequently asked questions",
+    hover: "hover:bg-voltage hover:text-obsidian",
   },
 ] as const;
 

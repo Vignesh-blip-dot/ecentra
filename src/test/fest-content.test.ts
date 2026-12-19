@@ -18,6 +18,8 @@ describe("ECENTRA 2K27 content readiness", () => {
   it("offers clear category and magazine links", () => {
     expect(NAV.find((item) => item.to === "/playground")?.label).toBe("Non-Technical Events");
     expect(NAV.some((item) => item.to === "/magazine")).toBe(true);
+    expect(NAV.find((item) => item.to === "/about")?.label).toBe("About");
+    expect(NAV.find((item) => item.to === "/helpdesk")?.label).toBe("Helpdesk");
   });
   it("uses the supplied technical and workshop names", () => {
     expect(TECH_EVENTS.map((e) => e.name)).toEqual([

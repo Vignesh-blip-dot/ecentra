@@ -24,6 +24,7 @@ export const NAV = [
   { to: "/magazine", label: "Magazine" },
   { to: "/sponsors", label: "Sponsors" },
   { to: "/about", label: "About" },
+  { to: "/helpdesk", label: "Helpdesk" },
 ] as const;
 
 export const TECH_CATEGORIES = ["Design", "Knowledge", "Projects", "Circuits"] as const;

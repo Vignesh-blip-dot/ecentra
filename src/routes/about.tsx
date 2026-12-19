@@ -1,11 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import {
   Arrow,
   PlaceholderTag,
   Reveal,
@@ -20,12 +14,12 @@ export const Route = createFileRoute("/about")({
       { title: "About — ECENTRA 2K27" },
       {
         name: "description",
-        content: "What ECENTRA 2K27 is, who runs it and how to get in touch.",
+        content: "Meet ECENTRA 2K27 and its organizing team.",
       },
       { property: "og:title", content: "About — ECENTRA 2K27" },
       {
         property: "og:description",
-        content: "What ECENTRA 2K27 is, who runs it and how to get in touch.",
+        content: "Meet ECENTRA 2K27 and its organizing team.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -44,22 +38,6 @@ const TEAM = [
   "Hospitality",
   "Media & Design",
 ];
-const FAQ = [
-  [
-    "Who can take part?",
-    "Placeholder answer — eligibility rules will be published with the official announcement.",
-  ],
-  [
-    "When and where is it?",
-    "Dates and venue details have not been announced yet. This page will be updated.",
-  ],
-  [
-    "How do I register?",
-    "Registration links on this demo are placeholders. The official forms will replace them.",
-  ],
-  ["Is there a fee?", "Placeholder answer — fee details, if any, will be listed per event."],
-];
-
 function About() {
   return (
     <>
@@ -126,32 +104,6 @@ function About() {
         </div>
       </section>
 
-      <section className="theme-cream px-5 py-20 sm:px-8 sm:py-32">
-        <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <SplitHeading text="Questions" className="display text-[clamp(2.4rem,8vw,5.5rem)]" />
-            <div className="mt-8 space-y-4">
-              <p className="label-mono text-muted-foreground">Contact</p>
-              <p className="font-serif text-3xl leading-tight">Help desk details to be announced</p>
-              <PlaceholderTag className="text-muted-foreground">
-                Contact placeholders
-              </PlaceholderTag>
-            </div>
-          </div>
-          <Accordion type="single" collapsible className="md:col-span-7">
-            {FAQ.map(([q, a]) => (
-              <AccordionItem key={q} value={q ?? ""} className="border-foreground/30">
-                <AccordionTrigger className="py-6 text-left font-serif text-2xl hover:no-underline sm:text-3xl">
-                  {q}
-                </AccordionTrigger>
-                <AccordionContent className="pb-6 text-base leading-relaxed text-muted-foreground">
-                  {a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </section>
     </>
   );
 }

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as HelpdeskRouteImport } from './routes/helpdesk'
 import { Route as MagazineRouteImport } from './routes/magazine'
 import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as ScheduleRouteImport } from './routes/schedule'
@@ -32,6 +33,11 @@ const AboutRoute = AboutRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpdeskRoute = HelpdeskRouteImport.update({
+  id: '/helpdesk',
+  path: '/helpdesk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MagazineRoute = MagazineRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/explore': typeof ExploreRoute
+  '/helpdesk': typeof HelpdeskRoute
   '/magazine': typeof MagazineRoute
   '/playground': typeof PlaygroundRoute
   '/schedule': typeof ScheduleRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/explore': typeof ExploreRoute
+  '/helpdesk': typeof HelpdeskRoute
   '/magazine': typeof MagazineRoute
   '/playground': typeof PlaygroundRoute
   '/schedule': typeof ScheduleRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/explore': typeof ExploreRoute
+  '/helpdesk': typeof HelpdeskRoute
   '/magazine': typeof MagazineRoute
   '/playground': typeof PlaygroundRoute
   '/schedule': typeof ScheduleRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/explore'
+    | '/helpdesk'
     | '/magazine'
     | '/playground'
     | '/schedule'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/explore'
+    | '/helpdesk'
     | '/magazine'
     | '/playground'
     | '/schedule'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/explore'
+    | '/helpdesk'
     | '/magazine'
     | '/playground'
     | '/schedule'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ExploreRoute: typeof ExploreRoute
+  HelpdeskRoute: typeof HelpdeskRoute
   MagazineRoute: typeof MagazineRoute
   PlaygroundRoute: typeof PlaygroundRoute
   ScheduleRoute: typeof ScheduleRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/helpdesk': {
+      id: '/helpdesk'
+      path: '/helpdesk'
+      fullPath: '/helpdesk'
+      preLoaderRoute: typeof HelpdeskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/magazine': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ExploreRoute: ExploreRoute,
+  HelpdeskRoute: HelpdeskRoute,
   MagazineRoute: MagazineRoute,
   PlaygroundRoute: PlaygroundRoute,
   ScheduleRoute: ScheduleRoute,

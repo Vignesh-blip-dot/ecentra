@@ -419,7 +419,8 @@
   }
 }
 
-/* Official brand: a single lightweight raster, with a stable 3D interaction plane. */
+/* Official logo: transparent colour-keyed planes, real CSS 3D depth,
+   stable pointer hit area. No canvas or continuous render loop required. */
 .hero-ambient {
   position: absolute;
   inset: 0;
@@ -428,112 +429,65 @@
   pointer-events: none;
 }
 .hero-logo-position {
-  width: min(75vw, 320px);
-  margin: 0.5rem auto;
-  flex: 1 0 auto;
-  display: grid;
-  align-items: center;
+  width: min(60vw, 245px, 31svh);
+  margin: 1.25rem auto 1rem;
+  flex: 0 0 auto;
   z-index: 2;
 }
 .brand-stage {
   position: relative;
   aspect-ratio: 1;
-  perspective: 800px;
+  perspective: 700px;
   touch-action: pan-y;
 }
 .brand-stage--hero {
   width: 100%;
+  cursor: grab;
 }
+.brand-stage--hero:active { cursor: grabbing; }
 .brand-stage--compact {
   width: 2.25rem;
   flex: 0 0 2.25rem;
   perspective: 140px;
 }
+.brand-filter-definitions { position: absolute; width: 0; height: 0; pointer-events: none; }
 .brand-face {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: rotateX(var(--logo-rx, 5deg)) rotateY(var(--logo-ry, -7deg));
-  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  transform: rotateX(var(--logo-rx, 4deg)) rotateY(var(--logo-ry, -10deg));
+  transition: transform 150ms cubic-bezier(.2,.75,.25,1);
   pointer-events: none;
-  mix-blend-mode: screen;
 }
 .brand-stage--compact .brand-face {
   transform: rotateX(var(--logo-rx, 0deg)) rotateY(var(--logo-ry, 0deg));
 }
-.brand-depth {
-  position: absolute;
-  inset: 5%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, #321c17 4%, #160f13 49%, transparent 72%);
-  transform: translateZ(-18px);
-  box-shadow: 0 14px 36px -20px #ff603e;
-}
-.brand-image {
+.brand-plane {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border-radius: 50%;
-  transform: translateZ(15px);
-  box-shadow:
-    0 15px 40px -32px #ff8456,
-    inset 0 0 0 1px #ffffff13;
+  width: 100%;
+  height: 100%;
+  transform: translateZ(var(--logo-z, 0px));
+  pointer-events: none;
+  backface-visibility: hidden;
 }
-.brand-image img {
-  position: absolute;
-  width: 126%;
-  height: 126%;
-  max-width: none;
-  top: -3.7%;
-  left: -13%;
-  object-fit: cover;
-  user-select: none;
-}
-.brand-stage--compact .brand-depth {
-  inset: 0;
-  transform: translateZ(-2px);
-  box-shadow: none;
-}
-.brand-stage--compact .brand-image {
-  transform: translateZ(2px);
-}
-.hero-type {
-  z-index: 3;
-}
+.hero-type { z-index: 3; }
 @media (min-width: 768px) {
   .hero-logo-position {
-    position: absolute;
-    width: min(39vw, 430px, 47vh);
-    right: 7%;
-    top: 13%;
-    margin: 0;
-  }
-  .hero-type {
-    pointer-events: none;
-  }
-  .hero-type a {
-    pointer-events: auto;
+    width: min(26vw, 340px, 32svh);
+    margin: 1.25rem 7% 0.5rem auto;
   }
 }
 @media (max-width: 767px) {
-  .hero-logo-position {
-    max-width: min(74vw, 38svh, 310px);
-  }
-  .brand-stage--hero {
-    margin: auto;
-  }
   .hero-ambient {
     background: radial-gradient(ellipse at 50% 36%, #ff603e24, transparent 44%);
   }
+  /* Fewer depth layers reduce compositing cost on smaller devices. */
+  .brand-stage--hero .brand-plane:nth-child(even):not(.brand-plane--front) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .brand-face,
-  .brand-stage--compact .brand-face {
-    transform: none;
-    transition: none;
-  }
+  .brand-face, .brand-stage--compact .brand-face { transform: none; transition: none; }
 }
-
 /* Replaceable artwork: exact event titles are HTML, not baked into a picture. */
 .fest-poster {
   position: relative;
@@ -659,6 +613,107 @@
 .magazine-bottom > :last-child {
   text-align: right;
   color: #ff805f;
+}
+
+/* Orbit Card Stack — the user's supplied fan geometry, adapted to the
+   ECENTRA palette. The fixed desktop stage never moves the surrounding page. */
+.orbit-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 12px max(0px, calc((100% - min(78vw, 21rem)) / 2)) 24px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  touch-action: pan-x pan-y;
+}
+.orbit-card {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 min(78vw, 21rem);
+  min-width: 0;
+  min-height: 350px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 1.9rem;
+  box-shadow: 0 5px 0 color-mix(in oklab, var(--obsidian) 80%, transparent);
+  text-align: left;
+  scroll-snap-align: center;
+  outline-offset: -4px;
+  text-decoration: none;
+}
+.orbit-card:focus-visible { outline: 3px solid var(--foreground); }
+.orbit-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  aspect-ratio: 1.52;
+  overflow: hidden;
+  border-radius: 1.45rem;
+  border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
+  background: radial-gradient(ellipse at 50% 52%, color-mix(in oklab, var(--foreground) 10%, var(--background)), var(--background) 74%);
+}
+.orbit-portrait-grid {
+  position: absolute;
+  inset: 0;
+  opacity: .34;
+  pointer-events: none;
+}
+.orbit-icon {
+  position: relative;
+  filter: drop-shadow(0 6px 4px color-mix(in oklab, var(--obsidian) 20%, transparent));
+  pointer-events: none;
+}
+.orbit-arrow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--foreground);
+  color: var(--background);
+  pointer-events: none;
+}
+.orbit-copy { padding: 22px 8px 12px; }
+.orbit-title { font-size: clamp(1.15rem, 2vw, 1.42rem); line-height: 1.14; }
+.orbit-description { font-size: 1rem; line-height: 1.48; margin-top: 12px; opacity: .82; }
+.orbit-hover-hint { display: none; }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .orbit-stage {
+    display: block;
+    container-type: inline-size;
+    height: 550px;
+    padding: 0;
+    margin-top: 4px;
+    overflow: hidden;
+    scroll-snap-type: none;
+    touch-action: auto;
+    --orbit-spread: clamp(120px, 19.4cqw, 230px);
+  }
+  .orbit-card {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: min(39cqw, 21rem);
+    height: 405px;
+    min-height: 0;
+    transform-origin: bottom center;
+    transform: translate(calc(-50% + var(--stack-x)), calc(-50% + var(--stack-y))) rotate(var(--stack-rotation)) scale(.97);
+    transition: transform 420ms cubic-bezier(.2,.8,.2,1);
+  }
+  .orbit-stage[data-open="true"] .orbit-card {
+    transform: translate(calc(-50% + var(--orbit-slot) * var(--orbit-spread)), calc(-50% + var(--orbit-y) - var(--orbit-lift))) rotate(var(--orbit-rotation)) scale(.985);
+  }
+  .orbit-hover-hint { display: inline; }
+  .orbit-swipe-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-card { transition: none; }
 }
 
 /* Explore index: scale the entire word against the actual content width,

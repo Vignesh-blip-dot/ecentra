@@ -1,45 +1,59 @@
 import { useRouterState } from "@tanstack/react-router";
-import { motion } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-/** Curtain wipe plus content rise whenever the page changes. */
+/** Original cinematic curtain, but only after the destination route commits. */
 export function PageTransition({ children }: { children: ReactNode }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const initialPath = useRef(pathname);
-  const [navigated, setNavigated] = useState(false);
-  useEffect(() => {
-    if (pathname !== initialPath.current) setNavigated(true);
-  }, [pathname]);
-  const animate = navigated || pathname !== initialPath.current;
+  const routeId = useRouterState({ select: (s) => s.matches.at(-1)?.routeId });
+  const previous = useRef(routeId);
+  const main = useRef<HTMLElement>(null);
+  const curtain = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const previousRoute = previous.current;
+    previous.current = routeId;
+    if (!previousRoute || previousRoute === routeId || !routeId) return;
+    const node = main.current;
+    const overlay = curtain.current;
+    if (!node || !overlay || typeof node.animate !== "function" || typeof overlay.animate !== "function") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Keep the Outlet mounted while the URL is pending. Once it commits,
+    // cover the new page and play the original wipe and content fade.
+    overlay.style.visibility = "visible";
+    const wipe = overlay.animate(
+      [{ clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)" }],
+      { duration: 800, delay: 50, easing: "cubic-bezier(0.76, 0, 0.24, 1)", fill: "both" },
+    );
+    const fade = node.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: 700, delay: 250, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" },
+    );
+    wipe.onfinish = () => {
+      overlay.style.visibility = "hidden";
+      wipe.cancel();
+    };
+    return () => {
+      wipe.onfinish = null;
+      overlay.style.visibility = "hidden";
+      wipe.cancel();
+      fade.cancel();
+    };
+  }, [routeId]);
+
+  const label = routeId === "/" ? "home" : routeId === "/playground" ? "non-technical" : routeId?.slice(1) ?? "";
 
   return (
     <>
-      {animate && (
-        <motion.div
-          key={`curtain-${pathname}`}
-          aria-hidden
-          className="pointer-events-none fixed inset-0 z-[60] flex items-end bg-voltage p-6 text-obsidian"
-          initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
-          animate={{ clipPath: "inset(0% 0% 100% 0%)" }}
-          transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1], delay: 0.05 }}
-        >
-          <span className="display text-[clamp(2rem,9.5vw,9rem)]">
-            {pathname === "/"
-              ? "home"
-              : pathname === "/playground"
-                ? "non-technical"
-                : pathname.slice(1)}
-          </span>
-        </motion.div>
-      )}
-      <motion.main
-        key={pathname}
-        initial={animate ? { opacity: 0 } : false}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: animate ? 0.25 : 0 }}
+      <div
+        ref={curtain}
+        data-page-curtain
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-[60] flex items-end bg-voltage p-6 text-obsidian"
+        style={{ visibility: "hidden", clipPath: "inset(0% 0% 100% 0%)" }}
       >
-        {children}
-      </motion.main>
+        <span className="display text-[clamp(2rem,9.5vw,9rem)]">{label}</span>
+      </div>
+      <main ref={main}>{children}</main>
     </>
   );
 }

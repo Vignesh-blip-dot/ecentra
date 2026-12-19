@@ -43,7 +43,7 @@ export function SiteNav() {
           <Link to="/" aria-label="ECENTRA 2K27 home" className="shrink-0">
             <Wordmark />
           </Link>
-          <ul className="hidden items-center xl:flex">
+          <ul className="hidden items-center min-[1440px]:flex">
             {NAV.map((n) => (
               <li key={n.to}>
                 <Link
@@ -61,7 +61,7 @@ export function SiteNav() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="site-menu"
-            className="flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 label-mono text-[0.62rem] text-background transition-colors hover:bg-primary xl:hidden"
+            className="flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 label-mono text-[0.62rem] text-background transition-colors hover:bg-primary min-[1440px]:hidden"
           >
             <span aria-hidden className="relative block h-2 w-4">
               <span
@@ -75,7 +75,7 @@ export function SiteNav() {
           </button>
           <Link
             to="/schedule"
-            className="hidden rounded-full bg-primary px-4 py-2.5 label-mono text-[0.62rem] text-primary-foreground transition-colors hover:bg-accent xl:block"
+            className="hidden rounded-full bg-primary px-4 py-2.5 label-mono text-[0.62rem] text-primary-foreground transition-colors hover:bg-accent min-[1440px]:block"
           >
             Schedule →
           </Link>
@@ -90,7 +90,7 @@ export function SiteNav() {
             aria-modal="true"
             aria-label="Menu"
             data-lenis-prevent
-            className="theme-obsidian grain fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 pt-24 pb-8 xl:hidden"
+            className="theme-obsidian grain fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 pt-24 pb-8 min-[1440px]:hidden"
             initial={{ clipPath: "circle(0% at calc(100% - 3.5rem) 2.6rem)" }}
             animate={{ clipPath: "circle(150% at calc(100% - 3.5rem) 2.6rem)" }}
             exit={{ clipPath: "circle(0% at calc(100% - 3.5rem) 2.6rem)" }}
