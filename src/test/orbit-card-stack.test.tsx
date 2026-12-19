@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import { OrbitCardStack } from "@/components/site/OrbitCardStack";
+import { OrbitCardStack, scrollDeckExpansion } from "@/components/site/OrbitCardStack";
 
 const mocks = vi.hoisted(() => ({
   router: { preloadRoute: vi.fn().mockResolvedValue(undefined) },
@@ -59,15 +59,26 @@ describe("Explore ECENTRA orbit cards", () => {
     expect(cards[0]!).toHaveAttribute("data-active", "true");
     expect(cards[3]!).toHaveAttribute("href", "/schedule");
   });
-  it("centers the next card in the mobile swipe rail", () => {
+  it("unfolds as scroll advances, holds fully open, and folds as scroll passes", () => {
+    [0, .17, .34, .5, .68, .84, 1].forEach((position, index) => {
+      expect(scrollDeckExpansion(position)).toBeCloseTo([0, .5, 1, 1, 1, .5, 0][index]!);
+    });
+    expect(scrollDeckExpansion(-1)).toBe(0);
+    expect(scrollDeckExpansion(2)).toBe(0);
+    expect(scrollDeckExpansion(.1)).toBeLessThan(scrollDeckExpansion(.2));
+    expect(scrollDeckExpansion(.8)).toBeGreaterThan(scrollDeckExpansion(.9));
+  });
+  it("uses a scroll-driven track for touch without trapping horizontal scrolling", () => {
     render(<OrbitCardStack />);
     const stage = screen.getByLabelText("Explore fest categories");
-    const cards = within(stage).getAllByRole("link");
-    Object.defineProperty(stage, "clientWidth", { value: 350 });
-    Object.defineProperties(cards[1]!, { offsetLeft: { value: 321 }, offsetWidth: { value: 275 } });
-    stage.scrollTo = vi.fn();
-    fireEvent.click(screen.getByRole("button", { name: "Next fest category" }));
-    expect(stage.scrollTo).toHaveBeenCalledWith({ left: 283.5, behavior: "smooth" });
-    expect(cards[1]!).toHaveAttribute("data-active", "true");
+    expect(stage.closest(".orbit-scroll-track")).toHaveAttribute("data-scroll-driven", "true");
+    expect(stage).not.toHaveAttribute("data-lenis-prevent");
+    expect(stage.querySelectorAll("a")).toHaveLength(4);
+  });
+  it("keeps a nonanimated grid when reduced motion is requested", () => {
+    const original = window.matchMedia;
+    vi.spyOn(window, "matchMedia").mockImplementation(query => ({ ...original(query), matches: query.includes("reduced-motion") }));
+    render(<OrbitCardStack />);
+    expect(screen.getByLabelText("Explore fest categories").closest(".orbit-scroll-track")).not.toHaveAttribute("data-scroll-driven");
   });
 });

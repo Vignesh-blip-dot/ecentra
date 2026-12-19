@@ -615,31 +615,45 @@
   color: #ff805f;
 }
 
-/* Orbit Card Stack — the user's supplied fan geometry, adapted to the
-   ECENTRA palette. The fixed desktop stage never moves the surrounding page. */
+/* Orbit Card Stack — an ordinary sticky scroll track on touch and an unchanged
+   hover fan on desktop. Only the transform of each card depends on the scroll. */
+.explore-orbit { margin-top: 3.5rem; }
+.orbit-scroll-track {
+  --mobile-card-height: clamp(134px, calc((100svh - 235px) / 2), 230px);
+  --mobile-deck-height: calc(2 * var(--mobile-card-height) + 32px);
+}
+.orbit-scene { position: relative; }
+.orbit-controls { display: none; }
+.orbit-scroll-hint { display: none; }
+.orbit-scroll-track[data-scroll-driven="true"] .orbit-scroll-hint { display: inline; }
+.orbit-scroll-track[data-scroll-driven="true"] {
+  min-height: calc(var(--mobile-deck-height) + 92px + clamp(300px, 78svh, 660px));
+}
+.orbit-scroll-track[data-scroll-driven="true"] .orbit-scene {
+  position: sticky;
+  top: 84px;
+  z-index: 2;
+}
 .orbit-stage {
   position: relative;
   isolation: isolate;
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  padding: 12px max(0px, calc((100% - min(78vw, 21rem)) / 2)) 24px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  touch-action: pan-x pan-y;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 470px;
+  margin: 14px auto 0;
+  padding: 8px 4px 14px;
 }
 .orbit-card {
   display: flex;
   flex-direction: column;
-  flex: 0 0 min(78vw, 21rem);
   min-width: 0;
-  min-height: 350px;
+  min-height: 0;
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: 1.9rem;
   box-shadow: 0 5px 0 color-mix(in oklab, var(--obsidian) 80%, transparent);
   text-align: left;
-  scroll-snap-align: center;
   outline-offset: -4px;
   text-decoration: none;
 }
@@ -683,9 +697,66 @@
 .orbit-title { font-size: clamp(1.15rem, 2vw, 1.42rem); line-height: 1.14; }
 .orbit-description { font-size: 1rem; line-height: 1.48; margin-top: 12px; opacity: .82; }
 .orbit-hover-hint { display: none; }
+.orbit-scroll-track:not([data-scroll-driven="true"]) .orbit-hint { display: none; }
+
+/* Touch and narrow layout: the deck spreads into a readable 2 × 2 matrix. */
+@media not all and (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .orbit-scroll-track[data-scroll-driven="true"] .orbit-stage {
+    display: block;
+    height: var(--mobile-deck-height);
+    padding: 0;
+    --orbit-open: var(--orbit-progress, 0);
+  }
+  .orbit-scroll-track[data-scroll-driven="true"] .orbit-stage:has(.orbit-card:focus-visible) {
+    --orbit-open: 1;
+  }
+  .orbit-scroll-track[data-scroll-driven="true"] .orbit-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc((100% - 26px) / 2);
+    height: var(--mobile-card-height);
+    transform: translate3d(
+      calc(-50% + (1 - var(--orbit-open)) * var(--stack-x) * .55 + var(--orbit-open) * var(--mobile-col) * (50% + 6px)),
+      calc(-50% + (1 - var(--orbit-open)) * var(--stack-y) + var(--orbit-open) * var(--mobile-row) * (50% + 6px)),
+      0
+    ) rotate(calc((1 - var(--orbit-open)) * var(--stack-rotation))) scale(calc(1.035 - .035 * var(--orbit-open)));
+    transition: none;
+  }
+  .orbit-card { padding: 9px; border-radius: 1.25rem; }
+  .orbit-portrait {
+    aspect-ratio: auto;
+    height: clamp(48px, calc(var(--mobile-card-height) * .37), 86px);
+    border-radius: .85rem;
+  }
+  .orbit-icon { width: clamp(32px, 12vw, 50px); height: auto; }
+  .orbit-arrow { width: 26px; height: 26px; top: 5px; right: 5px; }
+  .orbit-arrow svg { width: 15px; height: 15px; }
+  .orbit-copy { padding: 9px 2px 0; }
+  .orbit-title { font-size: clamp(.85rem, 3.8vw, 1.06rem); line-height: 1.12; overflow-wrap: anywhere; }
+  .orbit-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: .75rem;
+    line-height: 1.35;
+    margin-top: 5px;
+  }
+}
+@media (max-height: 650px) and (max-width: 899px) {
+  .orbit-scroll-track[data-scroll-driven="true"] .orbit-description {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   .orbit-stage {
     display: block;
+    max-width: none;
     container-type: inline-size;
     height: 550px;
     padding: 0;
@@ -709,11 +780,18 @@
   .orbit-stage[data-open="true"] .orbit-card {
     transform: translate(calc(-50% + var(--orbit-slot) * var(--orbit-spread)), calc(-50% + var(--orbit-y) - var(--orbit-lift))) rotate(var(--orbit-rotation)) scale(.985);
   }
+  .orbit-controls { display: flex; }
+  .orbit-scroll-track:not([data-scroll-driven="true"]) .orbit-hint { display: block; }
   .orbit-hover-hint { display: inline; }
-  .orbit-swipe-hint { display: none; }
+  .orbit-scroll-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orbit-card { transition: none; }
+}
+
+/* The body must not become a separate scrolling ancestor of the sticky deck. */
+@supports (overflow: clip) {
+  body:has(.orbit-scroll-track[data-scroll-driven="true"]) { overflow-x: clip; }
 }
 
 /* Explore index: scale the entire word against the actual content width,

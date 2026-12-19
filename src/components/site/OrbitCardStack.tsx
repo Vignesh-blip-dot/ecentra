@@ -10,14 +10,26 @@ const CATEGORIES = [
 ] as const;
 
 const desktopOrbit = "(min-width: 900px) and (hover: hover) and (pointer: fine)";
+const reducedMotion = "(prefers-reduced-motion: reduce)";
+const shortViewport = "(max-height: 420px)";
 const restingIndex = 0;
 const midpoint = (CATEGORIES.length - 1) / 2;
 const wrap = (index: number) => (index + CATEGORIES.length) % CATEGORIES.length;
 
-/** Based on the supplied OrbitCardStack: a resting pile, a rotated fan,
- * and an active lifted card. Touch devices get a native scroll-snap rail. */
+const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+const smooth = (n: number) => { const x = clamp01(n); return x * x * (3 - 2 * x); };
+
+/** The same scroll position always produces the same pose, in either direction. */
+export function scrollDeckExpansion(progress: number) {
+  const p = clamp01(progress);
+  return p < 0.34 ? smooth(p / 0.34) : p <= 0.68 ? 1 : smooth((1 - p) / 0.32);
+}
+
+/** Desktop hover fan; touch devices unfold the same cards using native page scroll. */
 export function OrbitCardStack() {
   const router = useRouter();
+  const track = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
   const [active, setActive] = useState(restingIndex);
@@ -45,6 +57,64 @@ export function OrbitCardStack() {
     return () => observer.disconnect();
   }, [router]);
 
+  useEffect(() => {
+    const root = track.current;
+    const sticky = scene.current;
+    const deck = stage.current;
+    if (!root || !sticky || !deck) return;
+    const queries = [desktopOrbit, reducedMotion, shortViewport].map(q => window.matchMedia(q));
+    let frame = 0;
+    let enabled = false;
+    let last = -1;
+
+    const measure = () => {
+      frame = 0;
+      if (!enabled) return;
+      const rect = root.getBoundingClientRect();
+      const travel = root.offsetHeight - sticky.offsetHeight;
+      const offset = parseFloat(getComputedStyle(sticky).top) || 0;
+      const value = travel > 0 ? scrollDeckExpansion((offset - rect.top) / travel) : 1;
+      // Only transform variables change. No React render or geometry change on scroll.
+      if (Math.abs(value - last) > 0.001 || (value !== last && (value === 0 || value === 1))) {
+        deck.style.setProperty("--orbit-progress", value.toFixed(4));
+        last = value;
+      }
+    };
+    const schedule = () => {
+      if (enabled && !frame) frame = requestAnimationFrame(measure);
+    };
+    const configure = () => {
+      enabled = !queries.some(q => q.matches);
+      if (enabled) {
+        root.dataset["scrollDriven"] = "true";
+        last = -1;
+        measure();
+      } else {
+        delete root.dataset["scrollDriven"];
+        deck.style.removeProperty("--orbit-progress");
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
+    configure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    observer?.observe(root);
+    observer?.observe(sticky);
+    queries.forEach(q => q.addEventListener("change", configure));
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      queries.forEach(q => q.removeEventListener("change", configure));
+      observer?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      delete root.dataset["scrollDriven"];
+      deck.style.removeProperty("--orbit-progress");
+    };
+  }, []);
+
   const close = () => {
     setOpen(false);
     setActive(restingIndex);
@@ -55,18 +125,9 @@ export function OrbitCardStack() {
     setActive(wrap(index));
   };
 
-  const scrollCard = (index: number) => {
-    const rail = stage.current;
-    const card = rail?.querySelector<HTMLElement>(`[data-orbit-index="${index}"]`);
-    if (!rail || !card || window.matchMedia(desktopOrbit).matches) return;
-    const left = card.offsetLeft - (rail.clientWidth - card.offsetWidth) / 2;
-    rail.scrollTo({ left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  };
-
   const move = (direction: number, focus = false) => {
     const next = wrap(active + direction);
     activate(next);
-    scrollCard(next);
     if (focus) stage.current?.querySelector<HTMLAnchorElement>(`[data-orbit-index="${next}"]`)?.focus({ preventScroll: true });
   };
 
@@ -97,10 +158,11 @@ export function OrbitCardStack() {
   };
 
   return (
-    <div className="explore-orbit" onBlur={onBlur}>
-      <div className="mt-14 flex items-center justify-between gap-4 border-t border-border pt-5">
+    <div ref={track} className="explore-orbit orbit-scroll-track" onBlur={onBlur}>
+      <div ref={scene} className="orbit-scene">
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-5">
         <h2 className="display text-xl sm:text-3xl" id="explore-ecentra">Explore ECENTRA</h2>
-        <div className="flex shrink-0 gap-2">
+        <div className="orbit-controls flex shrink-0 gap-2">
           <button type="button" onClick={() => move(-1)} aria-label="Previous fest category" className="grid size-11 place-items-center rounded-full border border-current hover:bg-foreground hover:text-background">
             <ArrowLeft size={20} />
           </button>
@@ -111,7 +173,7 @@ export function OrbitCardStack() {
       </div>
       <p className="orbit-hint mt-4 text-sm text-muted-foreground">
         <span className="orbit-hover-hint">Hover over the deck to explore.</span>
-        <span className="orbit-swipe-hint">Swipe to explore.</span>
+        <span className="orbit-scroll-hint">Scroll to unfold the deck. Tap any card to explore.</span>
       </p>
       <div
         ref={stage}
@@ -119,7 +181,6 @@ export function OrbitCardStack() {
         data-open={open}
         aria-label="Explore fest categories"
         role="group"
-        data-lenis-prevent
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse" && window.matchMedia(desktopOrbit).matches) setOpen(true);
         }}
@@ -127,24 +188,15 @@ export function OrbitCardStack() {
         onPointerLeave={() => {
           if (window.matchMedia(desktopOrbit).matches && !stage.current?.contains(document.activeElement)) close();
         }}
-        onScroll={(event) => {
-          if (window.matchMedia(desktopOrbit).matches) return;
-          const rail = event.currentTarget;
-          const center = rail.scrollLeft + rail.clientWidth / 2;
-          let closest = 0;
-          let distance = Infinity;
-          rail.querySelectorAll<HTMLElement>("[data-orbit-index]").forEach((card, index) => {
-            const delta = Math.abs(card.offsetLeft + card.offsetWidth / 2 - center);
-            if (delta < distance) { distance = delta; closest = index; }
-          });
-          setActive(closest);
-        }}
+
       >
         {CATEGORIES.map(({ title, description, to, icon: Icon, theme }, index) => {
           const orbit = index - midpoint;
           const stack = index - restingIndex;
           const style = {
             "--orbit-slot": orbit,
+            "--mobile-col": index % 2 === 0 ? -1 : 1,
+            "--mobile-row": index < 2 ? -1 : 1,
             "--orbit-y": `${Math.abs(orbit) * 30 + Math.max(0, Math.abs(orbit) - 1) * 10}px`,
             "--orbit-lift": index === active ? "34px" : "0px",
             "--orbit-rotation": `${orbit * 8.5}deg`,
@@ -178,6 +230,7 @@ export function OrbitCardStack() {
             </Link>
           );
         })}
+      </div>
       </div>
     </div>
   );
