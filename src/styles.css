@@ -1,0 +1,662 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@theme inline {
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: "Instrument Serif", "Times New Roman", serif;
+  --font-play: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+  --color-obsidian: var(--obsidian);
+  --color-obsidian-2: var(--obsidian-2);
+  --color-voltage: var(--voltage);
+  --color-cream: var(--cream);
+  --color-lime: var(--lime);
+  --color-steel: var(--steel);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-flicker: flicker 5s linear infinite;
+  --animate-scan: scan 6s linear infinite;
+  --animate-sheen: sheen 5s ease-in-out infinite;
+  --animate-wobble: wobble 5s ease-in-out infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes flicker {
+  0%,
+  18%,
+  22%,
+  62%,
+  64%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  63% {
+    opacity: 0.45;
+  }
+}
+@keyframes scan {
+  from {
+    transform: translateY(-10%);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+@keyframes sheen {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+/* ECENTRA 2K27 — brand palette (oklch of #101014, #FF603E, #E9E4D9, #B8D94B) */
+:root {
+  --obsidian: oklch(0.176 0.008 285);
+  --obsidian-2: oklch(0.225 0.009 285);
+  --voltage: oklch(0.7 0.2 33.5);
+  --cream: oklch(0.915 0.016 88);
+  --lime: oklch(0.84 0.165 122);
+  --steel: oklch(0.66 0.012 285);
+
+  color-scheme: dark;
+  --radius: 0.25rem;
+  --background: var(--obsidian);
+  --foreground: var(--cream);
+  --card: var(--obsidian-2);
+  --card-foreground: var(--cream);
+  --popover: var(--obsidian-2);
+  --popover-foreground: var(--cream);
+  --primary: var(--voltage);
+  --primary-foreground: var(--obsidian);
+  --secondary: var(--obsidian-2);
+  --secondary-foreground: var(--cream);
+  --muted: var(--obsidian-2);
+  --muted-foreground: var(--steel);
+  --accent: var(--lime);
+  --accent-foreground: var(--obsidian);
+  --destructive: oklch(0.62 0.23 27);
+  --destructive-foreground: var(--cream);
+  --border: color-mix(in oklab, var(--cream) 16%, transparent);
+  --input: color-mix(in oklab, var(--cream) 22%, transparent);
+  --ring: var(--voltage);
+  --chart-1: var(--voltage);
+  --chart-2: var(--lime);
+  --chart-3: var(--cream);
+  --chart-4: var(--steel);
+  --chart-5: var(--obsidian-2);
+  --sidebar: var(--obsidian-2);
+  --sidebar-foreground: var(--cream);
+  --sidebar-primary: var(--voltage);
+  --sidebar-primary-foreground: var(--obsidian);
+  --sidebar-accent: var(--obsidian);
+  --sidebar-accent-foreground: var(--cream);
+  --sidebar-border: color-mix(in oklab, var(--cream) 16%, transparent);
+  --sidebar-ring: var(--voltage);
+
+  --metal: linear-gradient(
+    110deg,
+    oklch(0.96 0.01 88) 0%,
+    oklch(0.6 0.012 285) 22%,
+    oklch(0.97 0.012 88) 42%,
+    oklch(0.45 0.012 285) 62%,
+    oklch(0.92 0.016 88) 82%,
+    oklch(0.58 0.012 285) 100%
+  );
+  --shadow-glow: 0 0 60px -10px color-mix(in oklab, var(--voltage) 70%, transparent);
+}
+
+/* Section themes: wrap any block to re-skin every semantic token inside it. */
+.theme-obsidian,
+.theme-cream,
+.theme-voltage,
+.theme-lime {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+.theme-obsidian {
+  --background: var(--obsidian);
+  --foreground: var(--cream);
+  --card: var(--obsidian-2);
+  --card-foreground: var(--cream);
+  --popover: var(--obsidian-2);
+  --popover-foreground: var(--cream);
+  --primary: var(--voltage);
+  --primary-foreground: var(--obsidian);
+  --accent: var(--lime);
+  --accent-foreground: var(--obsidian);
+  --muted: var(--obsidian-2);
+  --muted-foreground: var(--steel);
+  --border: color-mix(in oklab, var(--cream) 16%, transparent);
+  --ring: var(--voltage);
+}
+.theme-cream {
+  --background: var(--cream);
+  --foreground: var(--obsidian);
+  --card: oklch(0.95 0.012 88);
+  --card-foreground: var(--obsidian);
+  --popover: var(--cream);
+  --popover-foreground: var(--obsidian);
+  --primary: var(--obsidian);
+  --primary-foreground: var(--cream);
+  --accent: var(--voltage);
+  --accent-foreground: var(--obsidian);
+  --muted: oklch(0.87 0.016 88);
+  --muted-foreground: oklch(0.4 0.01 285);
+  --border: color-mix(in oklab, var(--obsidian) 20%, transparent);
+  --ring: var(--obsidian);
+}
+.theme-voltage {
+  --background: var(--voltage);
+  --foreground: var(--obsidian);
+  --card: var(--cream);
+  --card-foreground: var(--obsidian);
+  --primary: var(--obsidian);
+  --primary-foreground: var(--cream);
+  --accent: var(--lime);
+  --accent-foreground: var(--obsidian);
+  --muted: color-mix(in oklab, var(--obsidian) 12%, var(--voltage));
+  --muted-foreground: color-mix(in oklab, var(--obsidian) 78%, var(--voltage));
+  --border: color-mix(in oklab, var(--obsidian) 35%, transparent);
+  --ring: var(--obsidian);
+}
+.theme-lime {
+  --background: var(--lime);
+  --foreground: var(--obsidian);
+  --card: var(--cream);
+  --card-foreground: var(--obsidian);
+  --primary: var(--obsidian);
+  --primary-foreground: var(--cream);
+  --accent: var(--voltage);
+  --accent-foreground: var(--obsidian);
+  --muted: color-mix(in oklab, var(--obsidian) 12%, var(--lime));
+  --muted-foreground: color-mix(in oklab, var(--obsidian) 78%, var(--lime));
+  --border: color-mix(in oklab, var(--obsidian) 35%, transparent);
+  --ring: var(--obsidian);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--voltage);
+    color: var(--obsidian);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  /* Lenis smooth scroll */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+}
+@utility text-outline {
+  -webkit-text-stroke: 1.5px currentColor;
+  -webkit-text-fill-color: transparent;
+}
+@utility text-metal {
+  background-image: var(--metal);
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: var(--animate-sheen);
+}
+@utility bg-metal {
+  background-image: var(--metal);
+  background-size: 220% 100%;
+  animation: var(--animate-sheen);
+}
+@utility text-neon {
+  text-shadow:
+    0 0 12px color-mix(in oklab, currentColor 80%, transparent),
+    0 0 48px color-mix(in oklab, currentColor 55%, transparent);
+}
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+@utility shadow-hard {
+  box-shadow: 6px 6px 0 0 var(--foreground);
+}
+@utility bg-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, currentColor 9%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, currentColor 9%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 48px 48px;
+}
+@utility bg-halftone {
+  background-image: radial-gradient(
+    color-mix(in oklab, currentColor 55%, transparent) 22%,
+    transparent 24%
+  );
+  background-size: 10px 10px;
+}
+@utility bg-checker {
+  background-image: conic-gradient(
+    currentColor 25%,
+    transparent 0 50%,
+    currentColor 0 75%,
+    transparent 0
+  );
+  background-size: 28px 28px;
+}
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, currentColor 14%, transparent) 0 2px,
+    transparent 2px 12px
+  );
+}
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.11;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.footer-wordmark {
+  font-size: 12.1vw;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.manifesto-rail {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+  scroll-snap-type: x proximity;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+.manifesto-rail > * {
+  scroll-snap-align: start;
+}
+@media (prefers-reduced-motion: reduce) {
+  .manifesto-rail {
+    scroll-behavior: auto;
+  }
+}
+
+/* Official brand: a single lightweight raster, with a stable 3D interaction plane. */
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 74% 34%, #ff603e24, transparent 42%);
+  pointer-events: none;
+}
+.hero-logo-position {
+  width: min(75vw, 320px);
+  margin: 0.5rem auto;
+  flex: 1 0 auto;
+  display: grid;
+  align-items: center;
+  z-index: 2;
+}
+.brand-stage {
+  position: relative;
+  aspect-ratio: 1;
+  perspective: 800px;
+  touch-action: pan-y;
+}
+.brand-stage--hero {
+  width: 100%;
+}
+.brand-stage--compact {
+  width: 2.25rem;
+  flex: 0 0 2.25rem;
+  perspective: 140px;
+}
+.brand-face {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--logo-rx, 5deg)) rotateY(var(--logo-ry, -7deg));
+  transition: transform 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.brand-stage--compact .brand-face {
+  transform: rotateX(var(--logo-rx, 0deg)) rotateY(var(--logo-ry, 0deg));
+}
+.brand-depth {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #321c17 4%, #160f13 49%, transparent 72%);
+  transform: translateZ(-18px);
+  box-shadow: 0 14px 36px -20px #ff603e;
+}
+.brand-image {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  transform: translateZ(15px);
+  box-shadow:
+    0 15px 40px -32px #ff8456,
+    inset 0 0 0 1px #ffffff13;
+}
+.brand-image img {
+  position: absolute;
+  width: 126%;
+  height: 126%;
+  max-width: none;
+  top: -3.7%;
+  left: -13%;
+  object-fit: cover;
+  user-select: none;
+}
+.brand-stage--compact .brand-depth {
+  inset: 0;
+  transform: translateZ(-2px);
+  box-shadow: none;
+}
+.brand-stage--compact .brand-image {
+  transform: translateZ(2px);
+}
+.hero-type {
+  z-index: 3;
+}
+@media (min-width: 768px) {
+  .hero-logo-position {
+    position: absolute;
+    width: min(39vw, 430px, 47vh);
+    right: 7%;
+    top: 13%;
+    margin: 0;
+  }
+  .hero-type {
+    pointer-events: none;
+  }
+  .hero-type a {
+    pointer-events: auto;
+  }
+}
+@media (max-width: 767px) {
+  .hero-logo-position {
+    max-width: min(74vw, 38svh, 310px);
+  }
+  .brand-stage--hero {
+    margin: auto;
+  }
+  .hero-ambient {
+    background: radial-gradient(ellipse at 50% 36%, #ff603e24, transparent 44%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-face,
+  .brand-stage--compact .brand-face {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Replaceable artwork: exact event titles are HTML, not baked into a picture. */
+.fest-poster {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #211b17;
+  color: #fff5e6;
+  container-type: inline-size;
+}
+.poster-artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+.poster-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #09090baa, transparent 27%, transparent 44%, #09090bf5 100%);
+}
+.poster-header {
+  position: absolute;
+  inset: 12px 12px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #fff5e6;
+  font-size: 0.57rem;
+  letter-spacing: 0.1em;
+}
+.poster-title {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  font-size: clamp(1.05rem, 6.3cqw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* Original 2027 concept magazine. The real cover can replace it from fest.ts. */
+.magazine-cover {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  color: #f8f0df;
+  background: linear-gradient(145deg, #101014 35%, #281b19 72%, #ff603e 180%);
+  border: 1px solid #f4e7d333;
+  box-shadow: 8px 8px 0 #1b1716;
+}
+.magazine-cover-grid {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 23px, #ffb16e14 24px 25px),
+    repeating-linear-gradient(90deg, transparent 0 23px, #ffb16e14 24px 25px);
+  mask-image: radial-gradient(ellipse, black, transparent 76%);
+}
+.magazine-cover-content {
+  position: absolute;
+  inset: 5%;
+  display: flex;
+  flex-direction: column;
+}
+.magazine-top,
+.magazine-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 2.7cqw;
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid #f8f0df99;
+  padding-bottom: 3%;
+}
+.magazine-masthead {
+  font-size: 12cqw;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+  margin-top: 4%;
+  white-space: nowrap;
+}
+.magazine-edition {
+  font-size: 12.5cqw;
+  color: #ff603e;
+  line-height: 1;
+}
+.magazine-emblem {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 2% 0;
+  mix-blend-mode: screen;
+  overflow: hidden;
+}
+.magazine-emblem img {
+  position: absolute;
+  width: 98%;
+  height: auto;
+  left: 1%;
+  top: 50%;
+  transform: translateY(-44%);
+}
+.magazine-subtitle {
+  font-family: var(--font-serif);
+  font-size: 7.5cqw;
+  line-height: 1;
+  font-style: italic;
+}
+.magazine-bottom {
+  border-bottom: 0;
+  border-top: 1px solid #f8f0df99;
+  padding: 3% 0 0;
+  margin-top: 4%;
+  line-height: 1.4;
+}
+.magazine-bottom > :last-child {
+  text-align: right;
+  color: #ff805f;
+}
