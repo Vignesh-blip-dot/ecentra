@@ -615,34 +615,15 @@
   color: #ff805f;
 }
 
-/* Orbit Card Stack — an ordinary sticky scroll track on touch and an unchanged
-   hover fan on desktop. Only the transform of each card depends on the scroll. */
+/* Explore ECENTRA — desktop Orbit Card Stack and mobile Circular Gallery. */
 .explore-orbit { margin-top: 3.5rem; }
-.orbit-scroll-track {
-  --mobile-card-height: clamp(134px, calc((100svh - 235px) / 2), 230px);
-  --mobile-deck-height: calc(2 * var(--mobile-card-height) + 32px);
-}
 .orbit-scene { position: relative; }
-.orbit-controls { display: none; }
-.orbit-scroll-hint { display: none; }
-.orbit-scroll-track[data-scroll-driven="true"] .orbit-scroll-hint { display: inline; }
-.orbit-scroll-track[data-scroll-driven="true"] {
-  min-height: calc(var(--mobile-deck-height) + 92px + clamp(300px, 78svh, 660px));
-}
-.orbit-scroll-track[data-scroll-driven="true"] .orbit-scene {
-  position: sticky;
-  top: 84px;
-  z-index: 2;
-}
+.orbit-controls, .orbit-hint, .orbit-hover-hint { display: none; }
 .orbit-stage {
   position: relative;
   isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  max-width: 470px;
+  display: none;
   margin: 14px auto 0;
-  padding: 8px 4px 14px;
 }
 .orbit-card {
   display: flex;
@@ -696,62 +677,115 @@
 .orbit-copy { padding: 22px 8px 12px; }
 .orbit-title { font-size: clamp(1.15rem, 2vw, 1.42rem); line-height: 1.14; }
 .orbit-description { font-size: 1rem; line-height: 1.48; margin-top: 12px; opacity: .82; }
-.orbit-hover-hint { display: none; }
-.orbit-scroll-track:not([data-scroll-driven="true"]) .orbit-hint { display: none; }
 
-/* Touch and narrow layout: the deck spreads into a readable 2 × 2 matrix. */
-@media not all and (min-width: 900px) and (hover: hover) and (pointer: fine) {
-  .orbit-scroll-track[data-scroll-driven="true"] .orbit-stage {
-    display: block;
-    height: var(--mobile-deck-height);
-    padding: 0;
-    --orbit-open: var(--orbit-progress, 0);
-  }
-  .orbit-scroll-track[data-scroll-driven="true"] .orbit-stage:has(.orbit-card:focus-visible) {
-    --orbit-open: 1;
-  }
-  .orbit-scroll-track[data-scroll-driven="true"] .orbit-card {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: calc((100% - 26px) / 2);
-    height: var(--mobile-card-height);
-    transform: translate3d(
-      calc(-50% + (1 - var(--orbit-open)) * var(--stack-x) * .55 + var(--orbit-open) * var(--mobile-col) * (50% + 6px)),
-      calc(-50% + (1 - var(--orbit-open)) * var(--stack-y) + var(--orbit-open) * var(--mobile-row) * (50% + 6px)),
-      0
-    ) rotate(calc((1 - var(--orbit-open)) * var(--stack-rotation))) scale(calc(1.035 - .035 * var(--orbit-open)));
-    transition: none;
-  }
-  .orbit-card { padding: 9px; border-radius: 1.25rem; }
-  .orbit-portrait {
-    aspect-ratio: auto;
-    height: clamp(48px, calc(var(--mobile-card-height) * .37), 86px);
-    border-radius: .85rem;
-  }
-  .orbit-icon { width: clamp(32px, 12vw, 50px); height: auto; }
-  .orbit-arrow { width: 26px; height: 26px; top: 5px; right: 5px; }
-  .orbit-arrow svg { width: 15px; height: 15px; }
-  .orbit-copy { padding: 9px 2px 0; }
-  .orbit-title { font-size: clamp(.85rem, 3.8vw, 1.06rem); line-height: 1.12; overflow-wrap: anywhere; }
-  .orbit-description {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-    font-size: .75rem;
-    line-height: 1.35;
-    margin-top: 5px;
+/* The mobile gallery is a native, looping horizontal scroll rail. Curvature
+   affects the inner card, never the scroll-snap positions or the site layout. */
+.mobile-circular-gallery { display: block; }
+.circular-gallery-rail {
+  --gallery-card-width: min(66vw, 18.5rem);
+  --gallery-card-height: clamp(280px, 43svh, 365px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  height: calc(var(--gallery-card-height) + 88px);
+  margin: 10px -20px 0;
+  padding: 22px max(0px, calc((100% - var(--gallery-card-width)) / 2 + 20px)) 52px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.circular-gallery-rail::-webkit-scrollbar { display: none; }
+.circular-gallery-rail[data-dragging="true"] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+.circular-gallery-slot {
+  position: relative;
+  flex: 0 0 var(--gallery-card-width);
+  width: var(--gallery-card-width);
+  min-width: 0;
+  height: var(--gallery-card-height);
+  scroll-snap-align: center;
+}
+.circular-gallery-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--gallery-radius, 5%);
+  box-shadow: 0 6px 0 color-mix(in oklab, var(--obsidian) 78%, transparent);
+  color: var(--foreground);
+  text-decoration: none;
+  transform: perspective(850px) translate3d(0,var(--gallery-y, 0px),0)
+    rotate(var(--gallery-rotation, 0deg)) rotateY(var(--gallery-turn, 0deg)) scale(var(--gallery-scale, 1));
+  transform-origin: center center;
+}
+.circular-gallery-card:focus-visible { outline: 3px solid var(--foreground); outline-offset: -4px; }
+.circular-gallery-card .orbit-portrait {
+  aspect-ratio: auto;
+  height: clamp(109px, 43%, 157px);
+  border-radius: 10px;
+}
+.circular-gallery-card .orbit-icon { width: clamp(54px, 17vw, 82px); height: auto; }
+.circular-gallery-card .orbit-arrow { width: 34px; height: 34px; top: 8px; right: 8px; }
+.circular-gallery-card .orbit-copy { padding: 15px 3px 0; }
+.circular-gallery-card .orbit-title { font-size: clamp(1.03rem, 4.5vw, 1.4rem); line-height: 1.15; overflow-wrap: anywhere; }
+.circular-gallery-card.theme-obsidian .orbit-title { color: var(--gallery-text, #fff); }
+.circular-gallery-card .orbit-description { font-size: clamp(.78rem, 3.4vw, .95rem); line-height: 1.42; margin-top: 9px; }
+.circular-gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: -6px 0 0;
+}
+.circular-gallery-controls > button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--foreground);
+  transition: background .2s, color .2s;
+}
+.circular-gallery-controls > button:hover { background: var(--foreground); color: var(--background); }
+.circular-gallery-dots { display: flex; align-items: center; gap: 2px; }
+.circular-gallery-dots button {
+  width: 36px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.circular-gallery-dots button::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 100px;
+  background: color-mix(in oklab, var(--foreground) 35%, transparent);
+  transition: width .2s, background .2s;
+}
+.circular-gallery-dots button[aria-current="true"]::after { width: 23px; background: var(--primary); }
+@media (min-width: 640px) {
+  .circular-gallery-rail {
+    margin-inline: -32px;
+    padding-inline: max(0px, calc((100% - var(--gallery-card-width)) / 2 + 32px));
   }
 }
-@media (max-height: 650px) and (max-width: 899px) {
-  .orbit-scroll-track[data-scroll-driven="true"] .orbit-description {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+@media (prefers-reduced-motion: reduce) {
+  .circular-gallery-card { transform: none; }
+  .circular-gallery-controls button, .circular-gallery-dots button::after { transition: none; }
 }
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   .orbit-stage {
@@ -781,18 +815,14 @@
     transform: translate(calc(-50% + var(--orbit-slot) * var(--orbit-spread)), calc(-50% + var(--orbit-y) - var(--orbit-lift))) rotate(var(--orbit-rotation)) scale(.985);
   }
   .orbit-controls { display: flex; }
-  .orbit-scroll-track:not([data-scroll-driven="true"]) .orbit-hint { display: block; }
+  .orbit-hint { display: block; }
   .orbit-hover-hint { display: inline; }
-  .orbit-scroll-hint { display: none; }
+  .mobile-circular-gallery { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orbit-card { transition: none; }
 }
 
-/* The body must not become a separate scrolling ancestor of the sticky deck. */
-@supports (overflow: clip) {
-  body:has(.orbit-scroll-track[data-scroll-driven="true"]) { overflow-x: clip; }
-}
 
 /* Explore index: scale the entire word against the actual content width,
    not the wider viewport. The title is visible even before hydration. */

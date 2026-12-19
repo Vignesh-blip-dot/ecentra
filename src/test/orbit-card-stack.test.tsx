@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import { OrbitCardStack, scrollDeckExpansion } from "@/components/site/OrbitCardStack";
+import { OrbitCardStack } from "@/components/site/OrbitCardStack";
+import { galleryIndex, galleryPose } from "@/components/site/CircularGallery";
 
 const mocks = vi.hoisted(() => ({
   router: { preloadRoute: vi.fn().mockResolvedValue(undefined) },
@@ -22,7 +23,7 @@ const desktop = () => {
 describe("Explore ECENTRA orbit cards", () => {
   it("keeps the four destinations in order and preloads them", () => {
     render(<OrbitCardStack />);
-    const links = within(screen.getByLabelText("Explore fest categories")).getAllByRole("link");
+    const links = within(screen.getByLabelText("Explore fest categories on desktop")).getAllByRole("link");
     expect(links.map(link => [link.querySelector("h3")?.textContent, link.getAttribute("href")])).toEqual([
       ["Workshops", "/workshops"], ["Technical Events", "/technical"], ["Non-Technical Events", "/playground"], ["Two-Day Schedule", "/schedule"],
     ]);
@@ -31,7 +32,7 @@ describe("Explore ECENTRA orbit cards", () => {
   it("starts as a resting pile and fans the cards with navigation controls", () => {
     desktop();
     render(<OrbitCardStack />);
-    const stage = screen.getByLabelText("Explore fest categories");
+    const stage = screen.getByLabelText("Explore fest categories on desktop");
     const cards = within(stage).getAllByRole("link");
     expect(stage).toHaveAttribute("data-open", "false");
     expect(cards[0]!).toHaveAttribute("data-active", "true");
@@ -46,7 +47,7 @@ describe("Explore ECENTRA orbit cards", () => {
   it("fans on keyboard focus and supports arrows, Escape and direct native links", () => {
     desktop();
     render(<OrbitCardStack />);
-    const stage = screen.getByLabelText("Explore fest categories");
+    const stage = screen.getByLabelText("Explore fest categories on desktop");
     const cards = within(stage).getAllByRole("link");
     fireEvent.focus(cards[2]!);
     expect(stage).toHaveAttribute("data-open", "true");
@@ -59,26 +60,25 @@ describe("Explore ECENTRA orbit cards", () => {
     expect(cards[0]!).toHaveAttribute("data-active", "true");
     expect(cards[3]!).toHaveAttribute("href", "/schedule");
   });
-  it("unfolds as scroll advances, holds fully open, and folds as scroll passes", () => {
-    [0, .17, .34, .5, .68, .84, 1].forEach((position, index) => {
-      expect(scrollDeckExpansion(position)).toBeCloseTo([0, .5, 1, 1, 1, .5, 0][index]!);
-    });
-    expect(scrollDeckExpansion(-1)).toBe(0);
-    expect(scrollDeckExpansion(2)).toBe(0);
-    expect(scrollDeckExpansion(.1)).toBeLessThan(scrollDeckExpansion(.2));
-    expect(scrollDeckExpansion(.8)).toBeGreaterThan(scrollDeckExpansion(.9));
-  });
-  it("uses a scroll-driven track for touch without trapping horizontal scrolling", () => {
+  it("uses four accessible mobile links in the same order, with seamless loop copies", () => {
     render(<OrbitCardStack />);
-    const stage = screen.getByLabelText("Explore fest categories");
-    expect(stage.closest(".orbit-scroll-track")).toHaveAttribute("data-scroll-driven", "true");
-    expect(stage).not.toHaveAttribute("data-lenis-prevent");
-    expect(stage.querySelectorAll("a")).toHaveLength(4);
+    const gallery = screen.getByLabelText("Explore fest categories", { exact: true });
+    const links = within(gallery).getAllByRole("link");
+    expect(links.map(link => link.getAttribute("href"))).toEqual(["/workshops", "/technical", "/playground", "/schedule"]);
+    const slots = gallery.querySelectorAll("[data-gallery-slot]");
+    expect(slots).toHaveLength(12);
+    expect(gallery.querySelectorAll("[aria-hidden=true][data-gallery-slot]")).toHaveLength(8);
+    expect(gallery.querySelectorAll("a[tabindex='-1']")).toHaveLength(8);
+    expect(within(gallery).getByRole("button", { name: "Show Workshops" })).toHaveAttribute("aria-current", "true");
   });
-  it("keeps a nonanimated grid when reduced motion is requested", () => {
-    const original = window.matchMedia;
-    vi.spyOn(window, "matchMedia").mockImplementation(query => ({ ...original(query), matches: query.includes("reduced-motion") }));
-    render(<OrbitCardStack />);
-    expect(screen.getByLabelText("Explore fest categories").closest(".orbit-scroll-track")).not.toHaveAttribute("data-scroll-driven");
+  it("wraps indexes in both directions and applies a symmetric arc with bend=3", () => {
+    expect(galleryIndex(-1, 4)).toBe(3);
+    expect(galleryIndex(4, 4)).toBe(0);
+    expect(galleryIndex(9, 4)).toBe(1);
+    expect(galleryPose(0, 3)).toEqual({ y: 0, angle: 0, turn: -0, scale: 1 });
+    expect(galleryPose(1, 3).y).toBeGreaterThan(0);
+    expect(galleryPose(1, 3).y).toBe(galleryPose(-1, 3).y);
+    expect(galleryPose(1, 3).angle).toBe(-galleryPose(-1, 3).angle);
+    expect(galleryPose(1, 3).scale).toBeLessThan(1);
   });
 });
