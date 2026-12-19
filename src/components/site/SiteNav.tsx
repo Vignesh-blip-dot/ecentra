@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import { NAV } from "@/data/fest";
 import { BrandLogo } from "./BrandLogo";
 
+const MAIN_NAV = [
+  ...NAV.slice(0, 2),
+  NAV[4],
+  ...NAV.slice(2, 4),
+  ...NAV.slice(5),
+];
+
 export function Wordmark() {
   return (
     <span className="flex items-center gap-2">
@@ -29,8 +36,15 @@ export function SiteNav() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onResize = () => { if (desktop.matches) setOpen(false); };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onResize);
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   return (
@@ -38,18 +52,18 @@ export function SiteNav() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:pt-5">
         <nav
           aria-label="Main"
-          className="theme-obsidian pointer-events-auto flex w-full max-w-7xl items-center justify-between gap-4 rounded-full border border-border bg-background/95 py-2 pr-2 pl-4 backdrop-blur-sm"
+          className="theme-obsidian pointer-events-auto flex w-full max-w-7xl items-center justify-between gap-2 xl:gap-4 rounded-full border border-border bg-background/95 py-2 pr-2 pl-4 backdrop-blur-sm"
         >
           <Link to="/" aria-label="ECENTRA 2K27 home" className="shrink-0">
             <Wordmark />
           </Link>
-          <ul className="hidden items-center min-[1440px]:flex">
-            {NAV.map((n) => (
+          <ul className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
+            {MAIN_NAV.map((n) => (
               <li key={n.to}>
                 <Link
                   to={n.to}
                   activeOptions={{ exact: n.to === "/" }}
-                  className="relative block rounded-full px-2 py-2 label-mono text-[0.59rem] text-foreground/65 transition-colors hover:text-foreground data-[status=active]:text-primary"
+                  className="relative block whitespace-nowrap rounded-full px-[0.35rem] py-2 label-mono text-[0.62rem] tracking-[0.055em] xl:px-2 xl:text-[0.65rem] xl:tracking-[0.09em] text-foreground/65 transition-colors hover:text-foreground data-[status=active]:text-primary"
                 >
                   {n.label}
                 </Link>
@@ -61,7 +75,7 @@ export function SiteNav() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="site-menu"
-            className="flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 label-mono text-[0.62rem] text-background transition-colors hover:bg-primary min-[1440px]:hidden"
+            className="flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 label-mono text-[0.62rem] text-background transition-colors hover:bg-primary lg:hidden"
           >
             <span aria-hidden className="relative block h-2 w-4">
               <span
@@ -75,7 +89,7 @@ export function SiteNav() {
           </button>
           <Link
             to="/schedule"
-            className="hidden rounded-full bg-primary px-4 py-2.5 label-mono text-[0.62rem] text-primary-foreground transition-colors hover:bg-accent min-[1440px]:block"
+            className="hidden shrink-0 whitespace-nowrap rounded-full bg-primary px-4 py-2.5 label-mono text-[0.62rem] text-primary-foreground transition-colors hover:bg-accent xl:block"
           >
             Schedule →
           </Link>
@@ -90,7 +104,7 @@ export function SiteNav() {
             aria-modal="true"
             aria-label="Menu"
             data-lenis-prevent
-            className="theme-obsidian grain fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 pt-24 pb-8 min-[1440px]:hidden"
+            className="theme-obsidian grain fixed inset-0 z-40 flex flex-col overflow-y-auto px-5 pt-24 pb-8 lg:hidden"
             initial={{ clipPath: "circle(0% at calc(100% - 3.5rem) 2.6rem)" }}
             animate={{ clipPath: "circle(150% at calc(100% - 3.5rem) 2.6rem)" }}
             exit={{ clipPath: "circle(0% at calc(100% - 3.5rem) 2.6rem)" }}
@@ -102,7 +116,7 @@ export function SiteNav() {
             />
             <p className="label-mono text-muted-foreground">Explore ECENTRA</p>
             <ul className="mt-5 flex-1">
-              {NAV.map((n, i) => (
+              {MAIN_NAV.map((n, i) => (
                 <motion.li
                   key={n.to}
                   initial={{ opacity: 0, y: 30 }}
