@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Worlds } from "@/components/site/Worlds";
-import { Reveal, SplitHeading } from "@/components/site/motion";
+import { Reveal } from "@/components/site/motion";
 
 export const Route = createFileRoute("/explore")({
   head: () => ({
@@ -70,30 +70,28 @@ const INDEX = [
 function Explore() {
   return (
     <>
-      <section className="theme-cream px-5 pt-32 pb-16 sm:px-8 sm:pt-44 sm:pb-24">
-        <div className="mx-auto max-w-7xl">
+      <section className="explore-index theme-cream w-full min-w-0 min-h-svh overflow-x-clip px-5 pt-28 pb-16 sm:px-8 sm:pt-44 sm:pb-24">
+        <div className="explore-index-inner mx-auto w-full min-w-0 max-w-7xl">
           <p className="label-mono text-muted-foreground">Index — everything, in one place</p>
-          <SplitHeading
-            as="h1"
-            text="Explore"
-            className="display mt-5 text-[clamp(4rem,21vw,19rem)] tracking-[-0.06em]"
-          />
-          <ul className="mt-12 border-t border-foreground">
+          <h1 className="display explore-index-heading mt-5 tracking-[-0.06em]">
+            Explore
+          </h1>
+          <ul className="mt-8 w-full min-w-0 border-t border-foreground sm:mt-12">
             {INDEX.map((item, i) => (
               <Reveal key={item.to} delay={i * 0.04} y={16}>
                 <li className="border-b border-foreground">
                   <Link
                     to={item.to}
-                    className={`group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-baseline gap-3 px-2 py-5 transition-colors duration-300 sm:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1fr)_auto] sm:px-4 sm:py-7 ${item.hover}`}
+                    className={`group grid w-full min-w-0 grid-cols-[1.5rem_minmax(0,1fr)_1.5rem] items-baseline gap-2 px-1 py-5 transition-colors duration-300 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:gap-3 sm:px-4 sm:py-7 lg:grid-cols-[3.5rem_minmax(0,1.35fr)_minmax(0,1fr)_auto] ${item.hover}`}
                   >
                     <span className="label-mono">0{i + 1}</span>
-                    <span className="display text-[clamp(1.6rem,6.4vw,4.6rem)] transition-transform duration-500 ease-out-expo group-hover:translate-x-3">
+                    <span className="display min-w-0 text-[clamp(1.18rem,5.7vw,3.6rem)] leading-[0.96] [overflow-wrap:anywhere] transition-transform duration-500 ease-out-expo lg:text-[clamp(1.8rem,3.6vw,4.6rem)] lg:group-hover:translate-x-2">
                       {item.label}
                     </span>
-                    <span className="hidden font-serif text-2xl italic sm:block">{item.note}</span>
+                    <span className="hidden min-w-0 font-serif text-2xl italic lg:block">{item.note}</span>
                     <span
                       aria-hidden
-                      className="text-2xl transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 sm:text-4xl"
+                      className="justify-self-end text-2xl transition-transform duration-300 sm:text-4xl lg:group-hover:-translate-y-1"
                     >
                       ↗
                     </span>

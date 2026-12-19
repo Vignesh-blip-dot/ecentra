@@ -660,3 +660,24 @@
   text-align: right;
   color: #ff805f;
 }
+
+/* Explore index: scale the entire word against the actual content width,
+   not the wider viewport. The title is visible even before hydration. */
+.explore-index-inner {
+  container-type: inline-size;
+}
+.explore-index-heading {
+  font-size: min(14.5vw, 12rem);
+  font-size: min(14.5cqw, 12rem);
+  line-height: .95;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .explore-index-heading {
+    animation: explore-index-title-in 280ms cubic-bezier(.16,1,.3,1) both;
+  }
+  @keyframes explore-index-title-in {
+    from { opacity: .94; transform: translateY(5%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
