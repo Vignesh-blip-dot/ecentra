@@ -44,7 +44,14 @@ function LogoSlot({ partner, large = false }: { partner?: Sponsor | undefined; l
               alt={`${partner.name} logo`}
               width={1274}
               height={1234}
-              className="aspect-square w-full max-w-36 rounded-sm object-contain transition-transform duration-300 group-hover:scale-105 sm:max-w-44 motion-reduce:transform-none"
+              className="h-auto w-full max-w-36 object-contain transition-transform duration-300 group-hover:scale-105 sm:max-w-44 motion-reduce:transform-none"
+              // The supplied Nanna Biryani artwork has a gold ellipse on a black rectangle.
+              // Clip the outer background while retaining the original logo, lettering and colours.
+              style={
+                partner.logo === "/sponsors/nanna-biryani.webp"
+                  ? { clipPath: "ellipse(41.7% 41.8% at 49.38% 46.8%)" }
+                  : undefined
+              }
               decoding="async"
             />
             <p className="font-serif text-xl leading-tight">{partner.name}</p>
@@ -74,8 +81,8 @@ function Sponsors() {
             <span>Edition 2K27</span>
           </div>
           <div className="mt-8 grid gap-7 lg:grid-cols-12 lg:items-end">
-            <div className="min-w-0 lg:col-span-7">
-              <h1 className="display text-[min(11.6cqw,7rem)] leading-none tracking-[-0.055em]">
+            <div className="min-w-0 [container-type:inline-size] lg:col-span-7">
+              <h1 className="display text-[min(13.4cqw,6rem)] leading-none tracking-[-0.055em]">
                 Sponsors
               </h1>
               <p className="mt-4 font-serif text-[clamp(2rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.04em] italic">
