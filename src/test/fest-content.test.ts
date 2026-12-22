@@ -68,7 +68,7 @@ describe("ECENTRA 2K27 content readiness", () => {
       "Silver Associate Partners",
     ]);
     expect(CONTACT.email).toBe("ecentra2k27@gmail.com");
-    expect(CONTACT.instagram).toBe("https://www.instagram.com/ecentra2k26?lqvp=Ym9vanNmZnVmYmNn");
+    expect(CONTACT.instagram).toBe("https://www.instagram.com/ecentra2k27/");
     expect(CONTACT.linkedin).toBeNull();
     expect(CONTACT.phone.replace(/\s/g, "")).toBe("+918523898707");
     expect(SPONSOR_TIERS[2]?.partners).toEqual([

@@ -47,7 +47,7 @@ function Helpdesk() {
               </a>
               <a href={CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="flex items-start gap-4 py-5 transition-colors hover:text-primary">
                 <Instagram className="shrink-0" aria-hidden />
-                <div><p className="text-sm text-muted-foreground">Instagram</p><p className="mt-1 text-lg font-medium">@ecentra2k26</p></div>
+                <div><p className="text-sm text-muted-foreground">Instagram</p><p className="mt-1 text-lg font-medium">@ecentra2k27</p></div>
               </a>
               <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="flex items-start gap-4 py-5 transition-colors hover:text-primary">
                 <Phone className="shrink-0" aria-hidden />

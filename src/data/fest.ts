@@ -241,7 +241,7 @@ export const SPONSOR_TIERS: { tier: string; slots: number; partners: Sponsor[] }
 
 export const CONTACT = {
   email: "ecentra2k27@gmail.com",
-  instagram: "https://www.instagram.com/ecentra2k26?lqvp=Ym9vanNmZnVmYmNn",
+  instagram: "https://www.instagram.com/ecentra2k27/",
   linkedin: null as string | null,
   phone: "+91 85238 98707",
 };
