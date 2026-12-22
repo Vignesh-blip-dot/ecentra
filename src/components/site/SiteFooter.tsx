@@ -130,7 +130,9 @@ export function SiteFooter() {
             </li>
             <li>
               <span className="block label-mono text-[0.58rem] text-muted-foreground">Phone</span>
-              {CONTACT.phone ?? "To be announced"}
+              <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="hover:text-primary">
+                {CONTACT.phone}
+              </a>
             </li>
             <li>
               <span className="block label-mono text-[0.58rem] text-muted-foreground">Venue</span>
@@ -152,7 +154,7 @@ export function SiteFooter() {
 
       <div className="relative z-10 flex flex-col gap-2 border-t border-border px-5 py-5 label-mono text-[0.6rem] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <span>© ECENTRA 2K27 — Demo site with placeholder content</span>
-        <span>Dates, registration & sponsors to be announced</span>
+        <span>Dates & registration details to be announced</span>
       </div>
     </footer>
   );

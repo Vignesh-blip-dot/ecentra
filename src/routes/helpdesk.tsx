@@ -49,7 +49,10 @@ function Helpdesk() {
                 <Instagram className="shrink-0" aria-hidden />
                 <div><p className="text-sm text-muted-foreground">Instagram</p><p className="mt-1 text-lg font-medium">@ecentra2k26</p></div>
               </a>
-              <div className="flex items-start gap-4 py-5"><Phone className="shrink-0" aria-hidden /><div><p className="text-sm text-muted-foreground">Phone</p><p className="mt-1 text-lg">{CONTACT.phone ?? "To be announced"}</p></div></div>
+              <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="flex items-start gap-4 py-5 transition-colors hover:text-primary">
+                <Phone className="shrink-0" aria-hidden />
+                <div><p className="text-sm text-muted-foreground">Phone</p><p className="mt-1 text-lg font-medium">{CONTACT.phone}</p></div>
+              </a>
               <div className="flex items-start gap-4 py-5"><MapPin className="shrink-0" aria-hidden /><div><p className="text-sm text-muted-foreground">Venue</p><p className="mt-1 text-lg">JNTU-GV College of Engineering, Vizianagaram</p></div></div>
             </div>
             <Link to="/schedule" className={btnGhost + " mt-8"}>View schedule <Arrow /></Link>

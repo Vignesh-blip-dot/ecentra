@@ -1,4 +1,4 @@
-// All content below is PLACEHOLDER copy for the ECENTRA 2K27 demo.
+// Event descriptions and unconfirmed information are placeholders for ECENTRA 2K27.
 // Replace with official details when they are confirmed. No real dates are used anywhere.
 
 export type World = "TECH" | "PLAY" | "LEARN";
@@ -227,17 +227,23 @@ export const WORKSHOPS: Workshop[] = [
   },
 ];
 
-export const SPONSOR_TIERS = [
-  { tier: "Title Partner & Platinum Associates", slots: 1 },
-  { tier: "Powered By & Gold Associates", slots: 2 },
-  { tier: "Silver Associate Partners", slots: 4 },
-] as const;
+export type Sponsor = { name: string; logo: string };
+
+export const SPONSOR_TIERS: { tier: string; slots: number; partners: Sponsor[] }[] = [
+  { tier: "Title Partner & Platinum Associates", slots: 1, partners: [] },
+  { tier: "Powered By & Gold Associates", slots: 2, partners: [] },
+  {
+    tier: "Silver Associate Partners",
+    slots: 4,
+    partners: [{ name: "Nanna Biryani", logo: "/sponsors/nanna-biryani.webp" }],
+  },
+];
 
 export const CONTACT = {
   email: "ecentra2k27@gmail.com",
   instagram: "https://www.instagram.com/ecentra2k26?lqvp=Ym9vanNmZnVmYmNn",
   linkedin: null as string | null,
-  phone: null as string | null,
+  phone: "+91 85238 98707",
 };
 
 export type Slot = { time: string; title: string; world: World; place: string };
